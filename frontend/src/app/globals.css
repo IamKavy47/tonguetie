@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Warm cream palette. Text colours are chosen for contrast on cream. */
+@theme {
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --color-cream: #fbf4ea;
+  --color-paper: #fffdf9;
+  --color-sand: #f1e4d3;
+  --color-cocoa: #3f2a30;
+  --color-mute: #775f66;
+  --color-coral: #c2432a;
+  --color-leaf: #1d7353;
+  --shadow-soft: 0 10px 30px -12px rgb(110 66 40 / 0.22);
+}
+
+html { color-scheme: light; }
+body { @apply bg-cream font-sans text-cocoa antialiased; }
+:focus-visible { outline: 3px solid var(--color-coral); outline-offset: 2px; }
+
+@layer components {
+  .card { @apply rounded-3xl bg-paper p-5 shadow-soft; }
+  .field { @apply w-full rounded-2xl border-2 border-sand bg-paper px-4 py-3 text-base text-cocoa outline-none placeholder:text-mute/70 focus:border-coral; }
+  .btn { @apply rounded-full bg-coral px-6 py-3.5 font-extrabold text-white shadow-soft transition active:scale-95 disabled:opacity-40; }
+  .soft { @apply rounded-full bg-sand px-5 py-3 text-sm font-bold text-cocoa transition active:scale-95 disabled:opacity-40; }
+  .link { @apply text-sm font-bold text-mute underline underline-offset-4; }
+}
+
+/* The history drawer: a native <dialog> pinned to the bottom. */
+.sheet { margin: auto auto 0; width: min(100%, 32rem); max-width: 100%; max-height: 80dvh; }
+.sheet::backdrop { background: rgb(63 42 48 / 0.35); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.rise { animation: rise .3s ease-out both; }
+.sheet[open] { animation: rise .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .rise, .sheet[open], .animate-pulse { animation: none; } .btn, .soft, * { transition: none !important; } }
