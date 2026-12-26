@@ -84,7 +84,8 @@ export default function Coach() {
       const url = URL.createObjectURL(new Blob([bytes], { type: out.mime }));
       setTurns((all) => all.map((t) => (t.turn_id === turn.turn_id ? { ...t, audio: url } : t)));
       play(url);
-    } catch {
+    } catch (e) {
+      setError(`Using your device's voice. ${e.message}`);
       browserVoice(turn.reply);
     } finally {
       setVoicing(false);

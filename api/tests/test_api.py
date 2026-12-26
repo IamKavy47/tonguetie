@@ -10,6 +10,7 @@ import sys
 from types import SimpleNamespace as NS
 
 import pytest
+from google.genai import errors
 from cryptography.fernet import Fernet
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -203,3 +204,17 @@ def test_quote_matching_and_score():
     assert flag_detector.locate("go", "I am going") is None
     assert debugger.score([], "hi") == 100
     assert debugger.score([{"severity": "red"}], "hi") == 84
+
+
+def test_gemini_reason_is_shown_without_the_key(api, monkeypatch):
+    auth = with_key(api)
+
+    async def fail(self, model, contents, config):
+        raise errors.APIError(400, {"error": {"status": "INVALID_ARGUMENT",
+                                              "message": f"bad field for {FAKE_KEY} AIza{'x' * 35}"}})
+
+    monkeypatch.setattr(FakeModels, "generate_content", fail)
+    res = api.post("/api/sessions/coach-turn", data={"text": SAID}, headers=auth)
+    assert res.status_code == 502
+    assert "INVALID_ARGUMENT" in res.json()["detail"]
+    assert FAKE_KEY not in res.text and "AIza" not in res.text
