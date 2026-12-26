@@ -43,6 +43,7 @@ class Profile(BaseModel):
     native_language: str = Field("Hindi", min_length=2, max_length=40)
     target_language: str = Field("English", min_length=2, max_length=40)
     roast_level: int = Field(2, ge=1, le=3)
+    level: Literal["beginner", "intermediate", "advanced"] = "intermediate"
     goals: str = Field("", max_length=500)
     common_habits: str = Field("", max_length=500)
 

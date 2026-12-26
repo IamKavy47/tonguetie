@@ -7,7 +7,7 @@ import { api, formData } from "@/lib/api";
 import { clock, useRecorder } from "@/lib/useRecorder";
 
 // A tiny silent clip played during a tap lets iOS allow audio later.
-const LOCALES = { english: "en-US", spanish: "es-ES", french: "fr-FR", german: "de-DE", hindi: "hi-IN" };
+const LOCALES = { english: "en-US", spanish: "es-ES", french: "fr-FR", german: "de-DE", hindi: "hi-IN", japanese: "ja-JP", korean: "ko-KR" };
 
 function silentWav() {
   const bytes = new Uint8Array(844).fill(128);
@@ -66,7 +66,9 @@ export default function Coach() {
   function browserVoice(text) {
     if (!window.speechSynthesis) return;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = LOCALES[me?.profile.target_language.toLowerCase()] || "en-US";
+    // Beginner replies are mostly in the native language.
+    const spoken = me?.profile.level === "beginner" ? me.profile.native_language : me?.profile.target_language;
+    utterance.lang = LOCALES[spoken?.toLowerCase()] || "en-US";
     utterance.onstart = () => setSpeaking(voiced.current);
     utterance.onend = utterance.onerror = () => setSpeaking(null);
     window.speechSynthesis.cancel();
@@ -85,7 +87,9 @@ export default function Coach() {
       setTurns((all) => all.map((t) => (t.turn_id === turn.turn_id ? { ...t, audio: url } : t)));
       play(url);
     } catch (e) {
-      setError(`Using your device's voice. ${e.message}`);
+      setError(e.status === 429
+        ? "Gemini voice limit reached on your key, so I'm using your device's voice."
+        : `Using your device's voice. ${e.message}`);
       browserVoice(turn.reply);
     } finally {
       setVoicing(false);
@@ -154,7 +158,9 @@ export default function Coach() {
               <button onClick={() => voice(latest)} className="link mt-2">▶ Play again</button>
             </>
           ) : (
-            <p className="text-lg font-bold">Tell me about your day, in {language}.</p>
+            <p className="text-lg font-bold">
+              {me?.profile.level === "beginner" ? `Say hi, and I'll teach you your first ${language}.` : `Tell me about your day, in ${language}.`}
+            </p>
           )}
         </div>
 

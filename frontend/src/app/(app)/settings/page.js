@@ -5,7 +5,7 @@ import PeekCard from "@/components/PeekCard";
 import { api, setToken } from "@/lib/api";
 import { useSubmit } from "@/lib/useSubmit";
 
-const LANGUAGES = ["English", "Spanish", "French", "German", "Hindi"];
+const LANGUAGES = ["English", "Hindi", "Japanese", "Spanish", "French", "German", "Korean"];
 
 export default function Settings() {
   const router = useRouter();
@@ -58,6 +58,18 @@ export default function Settings() {
             <input className="field mt-1 text-cocoa" list="languages" value={profile[name]} onChange={set(name)} minLength={2} maxLength={40} required />
           </label>
         ))}
+        <fieldset>
+          <legend className="text-sm text-mute">How much of it do you know?</legend>
+          <div className="mt-1 grid grid-cols-3 gap-2">
+            {[["beginner", "Nothing yet"], ["intermediate", "Some"], ["advanced", "A lot"]].map(([value, label]) => {
+              const on = (profile.level || "intermediate") === value;
+              return (
+                <button type="button" key={value} aria-pressed={on} className={on ? "btn !px-2" : "soft !px-2"}
+                  onClick={() => { setSaved(""); setProfile({ ...profile, level: value }); }}>{label}</button>
+              );
+            })}
+          </div>
+        </fieldset>
         <fieldset>
           <legend className="text-sm text-mute">Roast level</legend>
           <div className="mt-1 grid grid-cols-3 gap-2">

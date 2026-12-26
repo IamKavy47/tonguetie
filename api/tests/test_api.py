@@ -218,3 +218,18 @@ def test_gemini_reason_is_shown_without_the_key(api, monkeypatch):
     assert res.status_code == 502
     assert "INVALID_ARGUMENT" in res.json()["detail"]
     assert FAKE_KEY not in res.text and "AIza" not in res.text
+
+
+def test_level_changes_coach_instructions(api, monkeypatch):
+    auth = with_key(api)
+    seen, original = [], FakeModels.generate_content
+
+    async def spy(self, model, contents, config):
+        seen.append(config.system_instruction)
+        return await original(self, model, contents, config)
+
+    monkeypatch.setattr(FakeModels, "generate_content", spy)
+    profile = {"native_language": "English", "target_language": "Japanese", "level": "beginner"}
+    assert api.put("/api/settings/profile", json=profile, headers=auth).status_code == 200
+    assert api.post("/api/sessions/coach-turn", data={"text": "hi"}, headers=auth).status_code == 200
+    assert "total beginner" in seen[0] and "Speak English" in seen[1]

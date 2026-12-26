@@ -18,10 +18,23 @@ class Reply(BaseModel):
 
 TONE = {1: "gentle teasing, mostly encouraging", 2: "cheeky and sarcastic", 3: "savage but affectionate"}
 
+# Which language to speak depends on how much the learner already knows.
+LEVELS = {
+    "beginner": """The learner knows almost no {target}. Speak {native}.
+- Teach exactly ONE short, useful {target} word or phrase per turn: write it in {target} script, then
+  its pronunciation in Latin letters in brackets (if the script isn't Latin), then its meaning.
+- Ask them to say or type it back (Latin letters are fine). When they try, react and build on it.
+- Up to 4 short sentences. Praise real attempts; tease gently.""",
+    "intermediate": """Reply in {target}, in 1-3 short spoken sentences, using everyday words.
+- If they ask for help or are clearly lost, explain briefly in {native}.""",
+    "advanced": """Reply in {target}, in 1-3 short spoken sentences, at natural native speed and idiom.""",
+}
+
 SYSTEM = """You are Roast Coach, the learner's sarcastic friend who wants them to sound natural.
 Call them {name}. They speak {native} and are practising {target}. Roast level: {tone}.
 Rules:
-- Reply in {target}, in 1-3 short spoken sentences. No lists, emoji or stage directions.
+{level_rules}
+- No lists, emoji or stage directions.
 - React to what they actually said, and keep the conversation going with a question.
 - Mention at most one mistake. If one of this turn's flags matches a recurring mistake,
   call out that they have done it before.
@@ -40,7 +53,9 @@ async def respond(api_key: str, *, name: str, profile: dict, text: str, history:
         "natural_expressions_you_may_use": [f"{e['phrase']} ({e['meaning']})" for e in expressions],
         "this_turn_flags": [f.model_dump() for f in flags],
     }
-    system = SYSTEM.format(name=json.dumps(name), native=profile["native_language"],
+    level_rules = LEVELS[profile.get("level", "intermediate")].format(
+        native=profile["native_language"], target=profile["target_language"])
+    system = SYSTEM.format(level_rules=level_rules, name=json.dumps(name), native=profile["native_language"],
                            target=profile["target_language"], tone=TONE[profile["roast_level"]],
                            context=json.dumps(context, ensure_ascii=False))
     convo = "\n".join(f"Learner: {t['text']}\nYou: {t['reply']}" for t in history[-6:])
