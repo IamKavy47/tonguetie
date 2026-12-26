@@ -13,6 +13,11 @@ def gemini_model() -> str:
     return env("GEMINI_MODEL", "gemini-3.8-flash")
 
 
+def thinking_level() -> str:
+    """Gemini 3.8 Flash defaults to "medium", which is slow for these short tasks."""
+    return env("GEMINI_THINKING_LEVEL", "low")
+
+
 def tts_model() -> str:
     return env("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts")
 

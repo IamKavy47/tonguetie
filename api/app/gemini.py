@@ -23,9 +23,9 @@ AUDIO_TYPES = {
 
 
 log = logging.getLogger("tonguetie")
-# Temporary Google-side failures are retried; quota (429) and client errors are not.
+# Temporary Google-side failures are retried; quota (429), timeouts (504) and client errors are not.
 RETRY = types.HttpRetryOptions(attempts=3, initial_delay=1.0, max_delay=4.0,
-                               http_status_codes=[500, 502, 503, 504])
+                               http_status_codes=[500, 502, 503])
 
 
 def scrub(text: str, api_key: str) -> str:
@@ -58,7 +58,7 @@ def _translate(exc: errors.APIError, api_key: str, model: str) -> GeminiError:
 @asynccontextmanager
 async def _client(api_key: str, model: str):
     client = genai.Client(api_key=api_key,
-                          http_options=types.HttpOptions(api_version="v1beta", timeout=30_000,
+                          http_options=types.HttpOptions(api_version="v1beta", timeout=60_000,
                                                           retry_options=RETRY))
     try:
         yield client.aio
@@ -88,6 +88,7 @@ async def generate_json(api_key: str, system: str, parts: list, schema: type[Bas
             config=types.GenerateContentConfig(
                 system_instruction=system,
                 temperature=temperature,
+                thinking_config=types.ThinkingConfig(thinking_level=config.thinking_level()),
                 response_mime_type="application/json",
                 response_schema=schema,
             ),
